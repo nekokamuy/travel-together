@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/features/auth/account.tsx","./src/features/auth/profile.tsx","./src/features/auth/usermenu.tsx","./src/features/rooms/themepicker.tsx","./src/lib/client.ts","./src/lib/id.ts","./src/lib/itinerary.ts","./src/lib/themes.ts"],"version":"5.9.3"}

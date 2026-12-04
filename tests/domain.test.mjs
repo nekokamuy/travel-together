@@ -1,0 +1,11 @@
+﻿import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {dates,sorted,timeMode,timeLabel} from '../src/lib/itinerary.ts';
+test('dates include leap day and both endpoints',()=>assert.deepEqual(dates('2028-02-28','2028-03-01'),['2028-02-28','2028-02-29','2028-03-01']));
+test('invalid range yields no dates',()=>assert.deepEqual(dates('2027-03-24','2027-03-20'),[]));
+test('mixed periods and exact times are ordered chronologically, unset last',()=>{const input=[{id:'unset'},{id:'afternoon',time_period:'下午'},{id:'ten',start_time:'10:00'},{id:'morning',time_period:'上午'},{id:'noon',time_period:'中午'},{id:'two',start_time:'14:00'},{id:'evening',time_period:'晚上'}];assert.deepEqual(sorted(input).map(x=>x.id),['morning','ten','noon','two','afternoon','evening','unset']);assert.equal(input[0].id,'unset')});
+test('all six periods follow day order',()=>assert.deepEqual(sorted(['深夜','晚上','下午','中午','上午','清晨'].map(p=>({id:p,time_period:p}))).map(x=>x.id),['清晨','上午','中午','下午','晚上','深夜']));
+test('old cached items retain precise and unspecified labels',()=>{assert.equal(timeMode({start_time:'09:30:00'}),'exact');assert.equal(timeLabel({start_time:'09:30:00'}),'09:30');assert.equal(timeMode({start_time:'',end_time:''}),'unset');assert.equal(timeLabel({}),'未定');assert.equal(timeLabel({end_time:'11:00:00'}),'截至 11:00')});
+test('periods display actual labels rather than sorting timestamps',()=>{assert.equal(timeMode({time_period:'上午'}),'period');assert.equal(timeLabel({time_period:'上午'}),'上午')});
+test('ties are deterministic',()=>assert.deepEqual(sorted([{id:'b',time_period:'上午'},{id:'a',start_time:'08:00'}]).map(x=>x.id),['a','b']));
+test('all-day entries appear before midnight and other periods, keeping their label',()=>{const input=[{id:'midnight',start_time:'00:00'},{id:'early',time_period:'清晨'},{id:'all-day',time_period:'整日'},{id:'unset'}];assert.deepEqual(sorted(input).map(x=>x.id),['all-day','midnight','early','unset']);assert.equal(timeMode(input[2]),'period');assert.equal(timeLabel(input[2]),'整日')});

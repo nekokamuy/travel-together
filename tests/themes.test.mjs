@@ -1,0 +1,8 @@
+﻿import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {themes,getTheme,themeStyle} from '../src/lib/themes.ts';
+test('old rooms and unrecognized theme values fall back to forest',()=>{assert.equal(getTheme().id,'forest');assert.equal(getTheme('unexpected').id,'forest')});
+test('all six room palettes have unique identifiers and valid CSS colors',()=>{assert.equal(new Set(themes.map(t=>t.id)).size,6);for(const t of themes){assert.match(t.color,/^#[0-9a-f]{6}$/);assert.match(t.soft,/^#[0-9a-f]{6}$/);assert.equal(themeStyle(t.id)['--trip-color'],t.color)}});
+test('primary theme colors keep white button text readable',()=>{for(const t of themes){const channels=t.color.slice(1).match(/../g).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);const luminance=.2126*channels[0]+.7152*channels[1]+.0722*channels[2];assert.ok(1.05/(luminance+.05)>=4.5,`${t.name} needs more contrast`)}});
+test('custom HEX colors roundtrip and generate readable foregrounds',()=>{for(const color of ['#ffffff','#000000','#ffcc00','#12AbEf']){const theme=getTheme(color);assert.equal(theme.color,color.toLowerCase());const style=themeStyle(color);assert.match(style['--trip-soft'],/^#[0-9a-f]{6}$/);const lum=c=>{const values=c.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*values[0]+.7152*values[1]+.0722*values[2]};const a=lum(color),b=lum(style['--trip-ink']);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5)}});
+test('invalid custom colors safely fall back to a preset',()=>{for(const value of ['red','#123','#1234567','url(test)'])assert.equal(getTheme(value).id,'forest')});
