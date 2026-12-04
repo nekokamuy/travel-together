@@ -2,7 +2,7 @@
 function RoundPath($x,$y,$w,$h,$r){$p=New-Object System.Drawing.Drawing2D.GraphicsPath;$p.AddArc($x,$y,($r*2),($r*2),180,90);$p.AddArc(($x+$w-$r*2),$y,($r*2),($r*2),270,90);$p.AddArc(($x+$w-$r*2),($y+$h-$r*2),($r*2),($r*2),0,90);$p.AddArc($x,($y+$h-$r*2),($r*2),($r*2),90,90);$p.CloseFigure();return ,$p}
 foreach($size in @(180,192,512)){
  $bitmap=New-Object System.Drawing.Bitmap($size,$size);$g=[System.Drawing.Graphics]::FromImage($bitmap);$g.SmoothingMode=[System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
- $light=[System.Drawing.ColorTranslator]::FromHtml('#f5f7f5');$dark=[System.Drawing.ColorTranslator]::FromHtml('#214d42');$g.Clear($light);$g.ScaleTransform(($size/512),($size/512))
+ $light=[System.Drawing.ColorTranslator]::FromHtml('#ece9e1');$dark=[System.Drawing.ColorTranslator]::FromHtml('#68695e');$g.Clear($light);$g.ScaleTransform(($size/512),($size/512))
  $paper=New-Object System.Drawing.SolidBrush($light);$ink=New-Object System.Drawing.SolidBrush($dark);$outline=New-Object System.Drawing.Pen($dark,13);$outline.LineJoin=[System.Drawing.Drawing2D.LineJoin]::Round
  $map=New-Object System.Drawing.Drawing2D.GraphicsPath
  $map.AddBezier(126,174,212.667,155.333,299.333,155.333,386,174);$map.AddLine(386,174,386,352);$map.AddBezier(386,352,299.333,334.667,212.667,334.667,126,352);$map.CloseFigure()

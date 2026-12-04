@@ -1,0 +1,22 @@
+﻿/* Color as collected travel ephemera: small, purposeful, and separate from trip themes. */
+:root{--accent:#37636a;--accent-ink:#faf9f5;--focus:#517d81;--coral:#a64f3b;--coral-ink:#fffaf5;--coral-soft:#eedbd2;--teal-soft:#dee8e7;--tape:#d8c078;--category-sight:#e0e8ee;--category-food:#f0e2d4;--category-transit:#dfe8da;--category-stay:#e8e1ed;--category-other:#e9e4d7;--dot-sight:#597c93;--dot-food:#a66e45;--dot-transit:#6a845e;--dot-stay:#8a729d;--dot-other:#8b805d}
+:root[data-lighting=dark]{--accent:#a8c5c5;--accent-ink:#242720;--focus:#a8c5c5;--coral:#dd9a82;--coral-ink:#292522;--coral-soft:#48362f;--teal-soft:#303f3f;--tape:#786a43;--category-sight:#303e48;--category-food:#493c30;--category-transit:#354130;--category-stay:#403646;--category-other:#413e31;--dot-sight:#9bb9ce;--dot-food:#d7ab83;--dot-transit:#a9c399;--dot-stay:#bfa7d1;--dot-other:#c8bd95}
+.hero{background:color-mix(in srgb,var(--surface) 75%,var(--wash));border-color:var(--line)}
+.hero::after{background:var(--tape);opacity:.76}
+.hero .actions>button:not(.secondary){background:var(--coral);color:var(--coral-ink);box-shadow:0 2px 0 color-mix(in srgb,var(--coral) 35%,transparent)}
+.hero .actions>.secondary{background:color-mix(in srgb,var(--teal-soft) 40%,var(--surface));border-color:color-mix(in srgb,var(--accent) 65%,var(--line));color:var(--accent)}
+.hero .actions>button:hover:not(:disabled){filter:brightness(1.04)}
+.account-tabs>button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.user-trigger:hover:not(:disabled){background:var(--teal-soft)}
+.lighting-toggle[aria-checked=false] .lighting-sun{color:#8c6c24}
+.lighting-toggle[aria-checked=true] .lighting-moon{color:#d4c39a}
+/* Category names retain neutral typography; color lives in paper tabs and dots. */
+.room-theme .tag{display:inline-flex;align-items:center;gap:6px;color:var(--ink);padding:5px 9px;border-radius:4px;font-size:13px;line-height:1.4}
+.room-theme .tag::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;background:var(--category-dot,var(--muted))}
+.room-theme .tag[data-category="景點"]{background:var(--category-sight);--category-dot:var(--dot-sight)}
+.room-theme .tag[data-category="餐飲"]{background:var(--category-food);--category-dot:var(--dot-food)}
+.room-theme .tag[data-category="交通"]{background:var(--category-transit);--category-dot:var(--dot-transit)}
+.room-theme .tag[data-category="住宿"]{background:var(--category-stay);--category-dot:var(--dot-stay)}
+.room-theme .tag[data-category="其他"]{background:var(--category-other);--category-dot:var(--dot-other)}
+/* Preserve the user's chosen color for primary actions inside each trip. */
+.room-theme .section-title>button,.room-theme form>button:not(.quiet):not(.secondary),.room-theme .editor-actions>button:not(.secondary){background:var(--trip-color);color:var(--trip-ink)}

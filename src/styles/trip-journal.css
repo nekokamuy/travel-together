@@ -1,0 +1,18 @@
+﻿/* A paper notebook, marked by its owner's trip color. */
+.trip-card{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;min-height:196px;overflow:hidden;padding:28px 24px 18px 34px;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:5px 13px 13px 5px;background-color:var(--surface);background-image:url('../../public/paper-grain.svg');box-shadow:3px 3px 0 -1px var(--surface),3px 3px 0 0 var(--line),0 7px 20px #35342f07;color:var(--ink)}
+.trip-spine{position:absolute;left:0;inset-block:0;width:8px;background:var(--trip-color,var(--accent));box-shadow:2px 0 4px #00000008}
+.trip-card::before{content:'';position:absolute;left:18px;top:16px;bottom:16px;border-left:1px dashed color-mix(in srgb,var(--trip-color,var(--accent)) 25%,var(--line));pointer-events:none}
+.trip-bookmark{position:absolute;top:0;right:24px;width:17px;height:28px;background:var(--trip-color,var(--accent));clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.trip-cover{display:block;min-height:0;height:auto;margin:0;padding:4px 24px 0 0;background:transparent;color:var(--ink)}
+.trip-cover h3{margin:0;font-size:24px;font-weight:600;line-height:1.5;letter-spacing:.8px;color:var(--ink);overflow-wrap:anywhere}
+.trip-info{display:flex;flex:1;flex-direction:column;padding:0;min-width:0}
+.trip-info .trip-dates{margin:14px 0 22px;font-size:14px;line-height:1.8;letter-spacing:.1px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.trip-card-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.trip-length{font-size:13px;color:var(--muted);letter-spacing:.5px}
+.trip-route{margin-left:auto;color:var(--trip-color,var(--accent));opacity:.65;flex-shrink:0}
+.trip-open{font-size:13px;color:var(--ink);letter-spacing:1px}
+.trip-card:hover:not(:disabled){filter:none;border-color:color-mix(in srgb,var(--trip-color,var(--accent)) 40%,var(--line));box-shadow:3px 3px 0 -1px var(--surface),3px 3px 0 0 var(--line),0 9px 24px #35342f10}
+.trip-card:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){.trip-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.trip-card:hover:not(:disabled){transform:translateY(-2px)}}
+@media(max-width:700px){.trip-card{padding:26px 22px 18px 34px;min-height:184px}.trip-cover{height:auto;min-height:0;padding:4px 24px 0 0}.trip-cover h3{font-size:24px}.trip-info{padding:0}.trip-info .trip-dates{margin:12px 0 20px}.room-grid{gap:24px}}
+@media(max-width:360px){.trip-card{padding-right:18px}.trip-info .trip-dates{font-size:13px}.trip-card-footer{gap:8px}.trip-route{width:34px}}
