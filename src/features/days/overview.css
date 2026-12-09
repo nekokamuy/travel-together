@@ -18,3 +18,15 @@
 .weather-stamp{font-variant-numeric:tabular-nums}
 @media(max-width:700px){.daily-card>summary{grid-template-columns:88px minmax(0,1fr) 16px;gap:12px}.daily-card-date .weather-inline-values{font-size:13px}.daily-card-date .weather-inline-meta{font-size:12px}}
 @media(max-width:360px){.daily-card>summary{grid-template-columns:78px minmax(0,1fr) 16px;gap:10px}}
+/* Put editing beside the day title, leaving one compact route toolbar. */
+.daily-card{position:relative}
+.daily-card-copy{padding-right:32px}
+.daily-title-edit{position:absolute;top:14px;right:43px;margin:0}
+.daily-card .daily-title-edit .day-edit-button{display:grid;place-items:center;width:36px;height:36px;padding:0;min-height:36px;color:var(--muted);border-radius:50%}
+.daily-card .daily-title-edit .day-edit-button:hover{background:color-mix(in srgb,var(--trip-color) 9%,transparent);color:var(--ink)}
+.daily-card-content{padding-top:10px}
+.daily-detail-actions{margin-bottom:0}
+.daily-detail-actions:has(>.day-setting-actions:only-child){height:0}
+.daily-detail-actions:has(>button){margin-bottom:6px}
+@media(max-width:700px){.daily-title-edit{top:10px;right:32px}.daily-card-copy{padding-right:30px}.daily-card-content{padding-top:8px}}
+

@@ -18,4 +18,4 @@ export const dates = (start: string, end: string) => {
 export const sortTime = (item: TimeFields) => item.time_period
   ? periods.find(p => p.label === item.time_period)?.time || '99:99'
   : item.start_time || item.end_time || '99:99';
-export const sorted = <T extends TimeFields & { id: string }>(items: T[]): T[] => [...items].sort((a, b) => sortTime(a).localeCompare(sortTime(b)) || a.id.localeCompare(b.id));
+export const sorted = <T extends TimeFields & { id: string; position?: number }>(items: T[]): T[] => [...items].sort((a, b) => sortTime(a).slice(0,5).localeCompare(sortTime(b).slice(0,5)) || (a.position ?? 0)-(b.position ?? 0) || a.id.localeCompare(b.id));

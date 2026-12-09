@@ -1,0 +1,50 @@
+.segments{padding-top:4px;color:var(--ink)}
+.segment-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.segment-toolbar h3{font-size:1rem;margin:0;background:none}
+.segment-toolbar button{font-size:.82rem;padding:8px}
+.plan-segment{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px dashed var(--line)}
+.plan-segment:first-of-type{border-top:0;padding-top:2px}
+.segment-time{font-size:.8rem;color:var(--accent);padding-top:4px;line-height:1.5;font-variant-numeric:tabular-nums}
+.segment-time small{display:block;font-size:.72rem;color:var(--muted)}
+.segment-content{min-width:0}
+.segment-heading{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-bottom:4px}
+.segment-heading h4{font-size:1rem;line-height:1.55;margin:0;font-weight:700;overflow-wrap:anywhere}
+.segment-entries{list-style:none;margin:0;padding:0}
+.segment-entry{position:relative;margin:2px 0;padding-left:12px;line-height:1.6;font-size:.9rem}
+.segment-entry.entry-place:before{content:'•';position:absolute;left:0;color:var(--muted)}
+.entry-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px}
+.entry-name{overflow-wrap:anywhere;min-width:0;flex:0 1 auto}
+.entry-kind{display:inline-block;font-size:.68rem;color:var(--muted);margin-right:6px;border-bottom:1px dotted var(--line)}
+.entry-map{display:inline-block;flex:none;font-size:.68rem;line-height:1.6;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:0 6px;white-space:nowrap}
+.entry-map:hover{color:var(--accent);border-color:currentColor}
+.entry-text,.entry-long p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;color:var(--muted);line-height:1.65;margin:3px 0 7px}
+.entry-long{margin:3px 0;font-size:.8rem;color:var(--muted)}
+.entry-long summary{cursor:pointer;min-height:28px;padding:3px 0}
+.entry-note{border-left:2px solid var(--line);padding-left:9px;margin:6px 0}
+.segment-content>.entry-text,.segment-content>.entry-long{margin-top:7px}
+.segment-menu{position:relative;flex:none;align-self:center;margin-left:auto;color:var(--muted)}
+.segment-menu>summary{list-style:none;cursor:pointer;display:grid;place-items:center;min-width:32px;min-height:32px;font-size:1.1rem;line-height:1;border-radius:8px}
+.segment-menu>summary::-webkit-details-marker{display:none}
+.segment-menu>summary:hover,.segment-menu[open]>summary{background:var(--surface)}
+.segment-menu>div{position:absolute;z-index:4;right:0;top:100%;width:190px;display:grid;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002}
+.segment-menu button{border:0;background:transparent;color:var(--ink);text-align:left;font-size:.82rem;font-weight:400;padding:10px;min-height:40px}
+.segment-menu button:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.segment-menu button.danger{color:var(--danger,#ad504b)}
+.segment-menu button:disabled{opacity:.35}
+.segment-content .entry-add{font-size:.75rem;font-weight:400;padding:6px 0;color:var(--muted);margin-top:3px}
+.segment-status{font-size:.82rem;color:var(--muted);margin:0 0 10px}
+.segment-sheet{z-index:30;padding:24px 20px 110px;background:var(--paper,var(--bg));color:var(--ink)}
+.segment-sheet-body{width:min(100%,620px);margin:auto}
+.segment-sheet-body>h2{font-size:1.3rem;margin:0 0 20px}
+.segment-sheet form{width:100%;max-width:none;margin:0;padding:0}
+.segment-sheet fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:14px}
+.segment-sheet .editor-actions{z-index:31;gap:12px;padding-bottom:max(16px,env(safe-area-inset-bottom));background:var(--surface)}
+.segment-sheet .editor-actions button{min-width:100px}
+.segment-conflict{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px dashed var(--line);border-radius:8px}
+.segment-conflict p{margin:0}
+@media(max-width:480px){.plan-segment{grid-template-columns:46px minmax(0,1fr);gap:8px}.segment-entry{font-size:.85rem}.segment-toolbar h3{font-size:.95rem}.segment-toolbar button{font-size:.78rem}.segment-menu>div{width:180px}}
+.segment-toolbar{margin:0 0 5px;min-height:38px}
+.segment-toolbar h3{display:flex;align-items:center;gap:7px;font-size:.85rem;font-weight:500;color:var(--muted)}
+.segment-toolbar h3 svg{color:var(--muted);flex:none}
+.segment-toolbar>button{border:1px solid var(--line);border-radius:7px;padding:6px 9px;min-height:34px;background:color-mix(in srgb,var(--trip-color) 5%,var(--surface));font-size:.78rem;white-space:nowrap}
+.plan-form-help{font-size:.85rem;margin:0;color:var(--muted);line-height:1.7}
