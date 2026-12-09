@@ -1,0 +1,32 @@
+﻿import {useEffect,useRef,useState} from 'react';
+import {supabase as db,type Room} from '../../lib/client';
+import {locationKey,type RoomDay} from '../../lib/day';
+import {localDate,parseForecast,type Snapshot} from '../../lib/weather';
+import {snapshotFor,weatherGroups} from '../../lib/weatherRequests';
+function read(key:string):Snapshot|null{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function write(key:string,value:Snapshot){try{localStorage.setItem(key,JSON.stringify(value))}catch{/* Optional offline cache. */}}
+export function useRoomWeather(room:Room,days:Record<string,RoomDay>,userId:string,online:boolean,visibleDates:string[]){
+ const scope=`daily:${db?'cloud':'demo'}:${userId}:${room.id}`;
+ const [snapshots,setSnapshots]=useState<Record<string,Snapshot>>({}),[issues,setIssues]=useState<Record<string,string>>({}),[updating,setUpdating]=useState<string[]>([]);
+ const current=useRef({days,visibleDates,online});current.current={days,visibleDates,online};
+ const cache=useRef<Record<string,Snapshot>>({}),alive=useRef(true),busy=useRef(false),lastAttempt=useRef<Record<string,number>>({}),lastRead=useRef(0),pending=useRef(false),pendingForce=useRef<string|undefined>(undefined),readTask=useRef<Promise<void>|null>(null);
+ const storageKey=(snapshot:Snapshot)=>`${scope}:${snapshot.date}:${snapshot.location_key}`;
+ function merge(rows:Snapshot[]){if(!alive.current)return;const next={...cache.current};for(const row of rows){if(!row.data)continue;const old=next[row.date];if(old?.location_key===row.location_key&&Date.parse(old.fetched_at||'')>Date.parse(row.fetched_at||''))continue;next[row.date]=row;write(storageKey(row),row)}const updated=rows.filter(row=>row.data&&row.fetched_at&&row.fetched_at!==cache.current[row.date]?.fetched_at).map(row=>row.date);cache.current=next;setSnapshots(next);if(updated.length)setIssues(current=>{const remaining={...current};for(const date of updated)delete remaining[date];return remaining})}
+ async function loadCache(force=false){if(!db||!current.current.online)return;if(readTask.current)return readTask.current;if(!force&&Date.now()-lastRead.current<30000)return;readTask.current=(async()=>{const r=await db.from('room_day_weather').select('*').eq('room_id',room.id);if(r.error)throw Error('天氣快取暫時無法讀取');if(!alive.current)return;lastRead.current=Date.now();merge(r.data||[])})().finally(()=>{readTask.current=null});return readTask.current}
+ async function refresh(forceDate?:string){if(!current.current.online||document.visibilityState!=='visible')return;if(busy.current){pending.current=true;if(forceDate)pendingForce.current=forceDate;return}busy.current=true;
+  try{await loadCache();const groups=weatherGroups(current.current.days,cache.current,current.current.visibleDates,new Date(),forceDate);
+   for(const group of groups){if(!alive.current)break;if(Date.now()-(lastAttempt.current[group.key]||0)<60000)continue;const date=group.dates[0],day=current.current.days[date];if(!day?.location||locationKey(day.location)!==group.key)continue;
+    lastAttempt.current[group.key]=Date.now();setUpdating(group.dates);setIssues(old=>{const next={...old};for(const d of group.dates)delete next[d];return next});
+    try{if(db){const {data,error}=await db.functions.invoke('day-weather',{body:{room_id:room.id,date,force:date===forceDate}});if(error)throw Error('天氣暫時無法更新');if(data.error)throw Error(data.error);if(data.snapshot)merge([data.snapshot]);await loadCache(true);if(data.status==='error'||data.status==='pending'||data.status==='unavailable'){const message=data.status==='error'?'更新失敗，保留上次預報':data.status==='pending'?'預報更新中':'此日期暫無預報';if(alive.current)setIssues(old=>({...old,...Object.fromEntries(group.dates.map(d=>[d,message]))}))}}
+     else{const place=day.location;const api=new URL('https://api.open-meteo.com/v1/forecast');api.search=new URLSearchParams({latitude:String(place.latitude),longitude:String(place.longitude),timezone:place.timezone,forecast_days:'16',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'}).toString();const response=await fetch(api,{signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('天氣暫時無法更新');const forecasts=parseForecast(await response.json());const rows:Snapshot[]=[];for(const candidate of Object.values(current.current.days)){if(!candidate.location||locationKey(candidate.location)!==group.key||candidate.date<localDate(candidate.location.timezone))continue;const forecast=forecasts.get(candidate.date);if(forecast)rows.push({room_id:room.id,date:candidate.date,location_key:group.key,data:forecast,fetched_at:new Date().toISOString()})}merge(rows)}
+    }catch(e){if(alive.current)setIssues(old=>({...old,...Object.fromEntries(group.dates.map(d=>[d,(e as Error).message]))}))}
+   }
+  }catch(e){if(alive.current)setIssues(old=>({...old,...Object.fromEntries(current.current.visibleDates.map(d=>[d,(e as Error).message]))}))}finally{busy.current=false;if(alive.current){setUpdating([]);if(pending.current){pending.current=false;const next=pendingForce.current;pendingForce.current=undefined;queueMicrotask(()=>void refreshRef.current(next))}}}
+ }
+ const refreshRef=useRef(refresh);refreshRef.current=refresh;
+ const placeKey=JSON.stringify(Object.values(days).map(day=>[day.date,day.location]));
+ useEffect(()=>{const rows:Snapshot[]=[];for(const day of Object.values(days)){if(!day.location)continue;const saved=read(`${scope}:${day.date}:${locationKey(day.location)}`);if(saved)rows.push(saved)}merge(rows)},[placeKey]);
+ useEffect(()=>{alive.current=true;const sync=()=>void refreshRef.current();const timer=setInterval(sync,60000);window.addEventListener('online',sync);document.addEventListener('visibilitychange',sync);let changeTimer:ReturnType<typeof setTimeout>;const channel=db?.channel(`weather-overview:${room.id}`).on('postgres_changes',{event:'*',schema:'public',table:'room_day_weather',filter:`room_id=eq.${room.id}`},()=>{clearTimeout(changeTimer);changeTimer=setTimeout(()=>{if(document.visibilityState==='visible')void loadCache(true).catch(()=>{})},200)}).subscribe();return()=>{alive.current=false;clearInterval(timer);clearTimeout(changeTimer);window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync);if(channel&&db)void db.removeChannel(channel)}},[room.id,userId]);
+ useEffect(()=>{const timer=setTimeout(()=>void refreshRef.current(),120);return()=>clearTimeout(timer)},[placeKey,visibleDates.join(','),online]);
+ return {snapshots,issues,updating,refresh,snapshotFor};
+}

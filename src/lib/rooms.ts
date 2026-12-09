@@ -1,0 +1,1 @@
+﻿export function sortedRooms<T extends {id:string;start_date:string;end_date:string}>(rooms:T[]):T[]{return [...rooms].sort((a,b)=>b.start_date.localeCompare(a.start_date)||b.end_date.localeCompare(a.end_date)||a.id.localeCompare(b.id))}

@@ -1,0 +1,48 @@
+﻿每日主題、目的地與天氣部署
+
+1. 在 Supabase SQL Editor 執行 supabase/migrations/202612090011_daily_themes_weather.sql（一次）。
+   此 migration 會替現有旅途補齊日期，新建與調整日期範圍也會自動同步每日資料。
+   房主與編輯成員可修改每日設定，唯讀只可閱讀；天氣快取只能由後端寫入。
+
+2. 天氣共享服務需部署 Supabase Edge Function；GitHub Pages 只會部署前端。
+   在本機專案根目錄執行（第一次 npx 可能提示安裝 CLI）：
+
+   npx supabase login
+   npx supabase functions deploy day-weather --project-ref YOUR_PROJECT_REF
+
+   YOUR_PROJECT_REF 可由 Supabase 專案 URL 的 https://YOUR_PROJECT_REF.supabase.co 取得。
+   登入與專案管理憑證只用於 CLI，不加入 .env 或 Git。專案公開連線設定維持原樣。
+   supabase/config.toml 已設定 verify_jwt=false；函式內會自行透過 auth.getUser 驗證 Bearer token，並使用使用者的 RLS 權限檢查每日資料，並非公開查閱房間的服務。
+   SUPABASE_URL、SUPABASE_ANON_KEY 與 SUPABASE_SERVICE_ROLE_KEY 使用 Supabase Edge Functions 內建環境設定，不放進前端。
+   CLI 會一併打包 functions/_shared/weather.ts；若改用 Dashboard 編輯器，需保留 ../_shared/weather.ts 的相對路徑與內容。
+
+3. npm run dev 本機驗證完成後，再 commit / push 讓 GitHub Pages 更新。
+   前端不需新增任何 VITE 環境變數，Open-Meteo 非商業測試 API 不需 key。
+
+操作
+日期切換下方有當日頁首，房主／編輯成員可開啟「編輯當日設定」。主題選填，目的地以城市／區域搜尋後選取，記錄座標與 IANA 時區；各景點原本的地點欄位不變。
+搜尋可嘗試 Tokyo、Kyoto 等英文名稱；不是每個景點都有地名搜尋結果。
+新增每日設定帶版本號；其他成員的更新不覆蓋編輯中的草稿，版本衝突時可查看並載入最新版。
+若地點更換或清除，舊目的地快取不會套用到新目的地。
+首頁按開始日期、結束日期、穩定 ID 排序，與更新時間無關。
+
+天氣更新規則
+- 以目的地當地日期判斷今天與過期，避免使用台灣日期或電腦系統時區誤判。
+- 今天與明天快取 1 小時，之後的可預報日期快取 3 小時；預報最多查詢未來 16 天。
+- 網站開啟且位於前景時，每分鐘檢查快取；只有過期才向天氣服務更新。背景不輪詢天氣。
+- 同一旅途、同一目的地一次取回多天預報，填入其他已設定同地點的日期。
+- 多位成員共用資料庫快取；60 秒更新鎖避免同一日期重複抓取，手動更新最少間隔 1 分鐘。
+- 日期過期後，前端不要求新預報，後端也禁止抓取／覆寫過去日期；保留最後成功的快取與取得時間，標示「保存的預報，非實測天氣」。
+- 過去從未抓取的日期顯示沒有保留的預報，不補抓歷史天氣。
+- 沒有排程在網站關閉時自動抓取；因此保留的是最後實際成功取得的資料，不保證是截止當天的最後一版。
+- 斷線時只讀取本機已快取內容；失敗保留上次成功預報，顯示錯誤與資料時間。
+- 天氣為 Open-Meteo 非商業服務；正式商業用途需重新確認授權，畫面保留來源連結。
+
+驗證指令
+npm test
+npm run check:functions
+npm run build
+node scripts/check-weather-api.mjs（選用，需連網）
+
+supabase/tests/daily_themes_weather.sql 是測試專案用資料庫驗收，覆蓋權限、版本衝突、日期縮短阻擋、快取鎖、手動更新冷卻及過期後不可覆寫，交易最後 rollback。
+測試專案執行 SQL 後，仍需以房主與訪客兩個瀏覽器實測共編、目的地更新與 Edge Function 連線。

@@ -1,0 +1,4 @@
+﻿project_id = "travel-together"
+[functions.day-weather]
+# Authentication is verified with auth.getUser inside the function, including guest JWTs.
+verify_jwt = false

@@ -1,0 +1,11 @@
+﻿import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {initialOpenDays,setDayExpanded} from '../src/lib/dayOverview.ts';
+import {sortedRooms} from '../src/lib/rooms.ts';
+test('future trip initially opens its first day',()=>assert.deepEqual(initialOpenDays('2027-03-20','2027-03-24','2027-03-01',null),['2027-03-20']));
+test('ongoing trip initially opens today, including the final day',()=>{assert.deepEqual(initialOpenDays('2027-03-20','2027-03-24','2027-03-22',null),['2027-03-22']);assert.deepEqual(initialOpenDays('2027-03-20','2027-03-24','2027-03-24',null),['2027-03-24'])});
+test('completed trip initially stays collapsed',()=>assert.deepEqual(initialOpenDays('2027-03-20','2027-03-24','2027-03-25',null),[]));
+test('saved multiple open days survive reentry, but removed dates are pruned',()=>assert.deepEqual(initialOpenDays('2027-03-20','2027-03-24','2027-03-22',['2027-03-20','2027-03-23','2027-03-23','2027-03-26',null]),['2027-03-20','2027-03-23']));
+test('explicitly collapsing everything does not reopen today',()=>assert.deepEqual(initialOpenDays('2027-03-20','2027-03-24','2027-03-22',[]),[]));
+test('opening one day preserves other open days and does not mutate state',()=>{const original=['2027-03-20'];const opened=setDayExpanded(original,'2027-03-21',true);assert.deepEqual(opened,['2027-03-20','2027-03-21']);assert.deepEqual(original,['2027-03-20']);assert.deepEqual(setDayExpanded(opened,'2027-03-20',false),['2027-03-21']);assert.equal(setDayExpanded(opened,'2027-03-21',true),opened)});
+test('same departure dates use later end dates first, ignoring updated_at',()=>{const rooms=[{id:'b',start_date:'2027-03-01',end_date:'2027-03-04',updated_at:'2099-01-01'},{id:'a',start_date:'2027-03-01',end_date:'2027-03-10',updated_at:'2000-01-01'},{id:'c',start_date:'2027-02-01',end_date:'2027-04-01',updated_at:'2100-01-01'}];assert.deepEqual(sortedRooms(rooms).map(r=>r.id),['a','b','c'])});

@@ -1,0 +1,13 @@
+﻿import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {snapshotFor,weatherGroups} from '../src/lib/weatherRequests.ts';
+const now=new Date('2026-12-09T00:00:00Z');
+const tokyo={name:'東京',latitude:35.68,longitude:139.69,timezone:'Asia/Tokyo'};
+const kyoto={name:'京都',latitude:35.01,longitude:135.77,timezone:'Asia/Tokyo'};
+const day=(date,location=tokyo)=>({room_id:'test',date,title:'',location,version:1});
+const cache=(date,key='35.6800,139.6900,Asia/Tokyo')=>({room_id:'test',date,location_key:key,data:{code:0,low:10,high:20,rain:0},fetched_at:'2026-12-08T23:30:00Z'});
+test('collapsed visible days share one request per destination',()=>{const days={'2026-12-09':day('2026-12-09'),'2026-12-10':day('2026-12-10'),'2026-12-11':day('2026-12-11',kyoto)};const groups=weatherGroups(days,{},Object.keys(days),now);assert.equal(groups.length,2);assert.deepEqual(groups[0].dates,['2026-12-09','2026-12-10'])});
+test('offscreen dates do not start requests',()=>{const days={'2026-12-09':day('2026-12-09'),'2026-12-10':day('2026-12-10',kyoto)};assert.deepEqual(weatherGroups(days,{},['2026-12-09'],now).map(g=>g.dates),[['2026-12-09']])});
+test('fresh, past, unsupported dates and unset destinations never request new forecasts',()=>{const days={'2026-12-08':day('2026-12-08'),'2026-12-09':day('2026-12-09'),'2026-12-25':day('2026-12-25'),'2026-12-10':day('2026-12-10',null)};assert.deepEqual(weatherGroups(days,{'2026-12-09':cache('2026-12-09')},Object.keys(days),now),[])});
+test('manual updates can refresh a fresh forecast but cannot refresh an archived day',()=>{const days={'2026-12-08':day('2026-12-08'),'2026-12-09':day('2026-12-09')};assert.deepEqual(weatherGroups(days,{'2026-12-09':cache('2026-12-09')},[],now,'2026-12-09')[0].dates,['2026-12-09']);assert.deepEqual(weatherGroups(days,{},[],now,'2026-12-08'),[])});
+test('a changed destination never displays the previous location forecast',()=>{const saved={'2026-12-09':cache('2026-12-09')};assert.equal(snapshotFor(day('2026-12-09',kyoto),saved),null);assert.equal(snapshotFor(day('2026-12-09',null),saved),null);assert.equal(snapshotFor(day('2026-12-09'),saved),saved['2026-12-09'])});
