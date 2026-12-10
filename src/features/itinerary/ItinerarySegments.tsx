@@ -1,3 +1,4 @@
+import {Pencil} from '../trip/TripSheet';
 import React,{useEffect,useRef,useState} from 'react';
 import {supabase as db,type Item,type Room,type Member,sorted} from '../../lib/client';
 import {periods,timeMode,timeLabel,sortTime} from '../../lib/itinerary';
@@ -15,7 +16,7 @@ function Sheet({title,children,onClose,busy}:{title:string;children:React.ReactN
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';ref.current?.querySelector<HTMLElement>('input,select,button')?.focus();return()=>{document.body.style.overflow=overflow;previous?.focus()}},[]);
  return <div className="editor segment-sheet" ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={e=>{if(e.key==='Escape'&&!busy){e.preventDefault();close.current()}if(e.key==='Tab'){const nodes=Array.from(ref.current!.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href],summary'));const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}}}><div className="segment-sheet-body"><h2>{title}</h2>{children}</div></div>;
 }
-function Menu({label,children}:{label:string;children:React.ReactNode}){return <details className="segment-menu"><summary aria-label={label}>⋯</summary><div onClick={e=>{if((e.target as HTMLElement).closest('button'))e.currentTarget.parentElement?.removeAttribute('open')}}>{children}</div></details>}
+function Menu({label,children}:{label:string;children:React.ReactNode}){return <details className="segment-menu"><summary aria-label={label} title="編輯與調整"><Pencil size={15}/></summary><div onClick={e=>{if((e.target as HTMLElement).closest('button'))e.currentTarget.parentElement?.removeAttribute('open')}}>{children}</div></details>}
 export function ItinerarySegments({room,date,items,entries,members,role,userId,online,onRefresh}:Props){
  const [draft,setDraft]=useState<Draft|null>(null),[moving,setMoving]=useState<Moving|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[conflict,setConflict]=useState(false),[latest,setLatest]=useState<Draft|null>(null);
  const canEdit=role!=='viewer',disabled=!online||busy||!canEdit;

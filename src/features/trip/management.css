@@ -1,0 +1,48 @@
+﻿.management-dialog{width:min(740px,calc(100% - 32px));max-width:none;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 18px 70px #0003;overflow:auto;overscroll-behavior:contain}
+.management-dialog::backdrop{background:rgb(0 0 0 / .4);backdrop-filter:blur(3px)}
+.management-dialog-header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;background:var(--surface);border-bottom:1px solid var(--line)}
+.management-dialog-header h2{font-size:1.2rem;margin:0;line-height:1.6}
+.management-dialog-header>button{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;color:var(--ink)}
+.management-dialog-header>button:hover{background:var(--wash)}
+.management-dialog-content{padding:4px 24px 26px}
+.management-dialog .panel{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+.management-dialog .panel>p:first-child{margin:14px 0 22px;font-size:.86rem}
+.management-dialog .panel h2{font-size:1.05rem;margin-top:26px}
+.management-dialog .member{flex-wrap:wrap;font-size:.88rem}
+.management-dialog .member select{max-width:130px}
+.management-dialog button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media(max-width:700px){.management-dialog{width:calc(100% - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);border-radius:11px}.management-dialog-header{padding:10px 15px}.management-dialog-content{padding:2px 16px 22px}.management-dialog .member{gap:8px}.management-dialog .member button{font-size:.8rem;padding:9px}}
+/* Compact type within each block; generous space between separate tasks. */
+.management-dialog{font-size:13px;line-height:1.7}
+.management-dialog-header{padding:12px 22px}
+.management-dialog-header h2{font-size:17px;font-weight:600;letter-spacing:.3px}
+.management-dialog-content{padding:4px 26px 30px}
+.management-dialog .panel>p:first-child{font-size:12px;line-height:1.8;margin:14px 0 24px}
+.management-dialog .panel h2{font-size:14px;font-weight:600;line-height:1.6;margin:34px 0 12px}
+.management-dialog .panel p{font-size:12px;line-height:1.8;margin:8px 0 16px}
+.management-dialog .panel form{gap:20px}
+.management-dialog .panel label,.management-dialog .theme-picker legend{font-size:12px;font-weight:500;gap:7px}
+.management-dialog .panel input:not([type=radio]):not([type=color]),.management-dialog .panel select,.management-dialog .panel textarea{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:7px;min-height:42px}
+.management-dialog .panel button{font-size:12px;line-height:1.5;padding:10px 13px;min-height:40px;font-weight:400}
+.management-dialog .member{border:0;padding:9px 0;gap:10px;align-items:center;flex-wrap:nowrap;line-height:1.6}
+.management-dialog .member>span:first-child{font-size:14px;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.management-dialog .member>span:not(:first-child){font-size:12px;color:var(--muted);font-weight:400}
+.management-dialog .member select,.management-dialog .member button{font-size:12px;line-height:1.5;font-weight:400;min-height:38px;padding:9px 11px;flex:none}
+.management-dialog .member select{width:102px;max-width:102px;padding-right:28px}
+.management-dialog .member .request-date{font-size:11px;line-height:1.6;margin-top:3px;font-weight:400}
+.management-dialog .account-panel{gap:26px}
+.management-dialog .account-panel>p:first-child{margin:14px 0 0}
+.management-dialog .account-panel form{gap:24px}
+.management-dialog .theme-options{gap:8px}
+.management-dialog .theme-option{min-height:42px;padding:8px;font-size:12px;gap:7px}
+.management-dialog .theme-option:has(input:checked){padding:7px}
+.management-dialog .theme-swatch{width:18px;height:18px}
+.management-dialog .custom-color{margin-top:20px;gap:12px}
+.management-dialog .theme-preview{padding:11px 13px;margin-top:16px}
+.management-dialog .theme-preview span,.management-dialog .theme-preview strong{font-size:12px;font-weight:400}
+.management-dialog .panel .account-help{font-size:11px;line-height:1.8;margin:12px 0 0}
+.management-dialog .room-danger{margin-top:8px;padding-top:24px}
+.management-dialog .room-danger h2{margin:0 0 10px;font-size:14px}
+.management-dialog .room-danger p{font-size:12px;margin:0 0 14px}
+.management-dialog .notice{font-size:12px;padding:12px 14px;margin:16px 0}
+@media(max-width:700px){.management-dialog-header{padding:10px 16px}.management-dialog-header h2{font-size:16px}.management-dialog-content{padding:2px 18px 26px}.management-dialog .panel h2{margin-top:30px}.management-dialog .member{gap:8px;padding:9px 0}.management-dialog .member select,.management-dialog .member button{font-size:12px;padding:9px 10px}.management-dialog .member select{width:98px;padding-right:27px}.management-dialog .member>span:first-child{font-size:14px}.management-dialog .theme-preview{gap:8px;flex-wrap:wrap}}

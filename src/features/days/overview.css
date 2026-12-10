@@ -1,4 +1,4 @@
-﻿.daily-overview{margin-top:24px}.overview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.overview-toolbar h2{font-size:21px;margin:0;color:var(--ink)}.overview-toolbar>div{display:flex;flex-wrap:wrap;gap:4px}.overview-toolbar button{font-size:13px;min-height:40px}
+.daily-overview{margin-top:24px}.overview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.overview-toolbar h2{font-size:21px;margin:0;color:var(--ink)}.overview-toolbar>div:not(.overview-title){display:flex;flex-wrap:wrap;gap:4px}.overview-toolbar button{font-size:13px;min-height:40px}
 .daily-cards{display:grid;gap:12px}.daily-card{border:1px solid var(--line);border-left:3px solid color-mix(in srgb,var(--trip-color) 55%,var(--line));border-radius:5px 11px 11px 5px;background:var(--surface);background-image:url('../../../public/paper-grain.svg');scroll-margin-top:105px;min-width:0}.daily-card.is-today{border-left-color:var(--trip-color)}
 .daily-card>summary{display:grid;grid-template-columns:66px minmax(0,1fr) 18px;gap:18px;align-items:center;padding:20px;cursor:pointer;list-style:none;border-radius:inherit;color:var(--ink)}.daily-card>summary::-webkit-details-marker{display:none}.daily-card>summary::marker{content:''}.daily-card>summary:hover{background:color-mix(in srgb,var(--trip-color) 4%,transparent)}.daily-card>summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .daily-card-date{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);align-self:start;padding-top:2px}.daily-card-date time{font-size:16px;font-weight:600;letter-spacing:.6px;color:var(--ink)}.daily-today{width:max-content;border:1px solid var(--line);padding:1px 6px;border-radius:4px;font-size:12px;background:color-mix(in srgb,var(--trip-color) 8%,var(--surface));color:var(--ink)}
@@ -30,3 +30,7 @@
 .daily-detail-actions:has(>button){margin-bottom:6px}
 @media(max-width:700px){.daily-title-edit{top:10px;right:32px}.daily-card-copy{padding-right:30px}.daily-card-content{padding-top:8px}}
 
+.overview-toolbar>.overview-title{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex-shrink:0}
+.overview-title .eyebrow{margin:0;line-height:1.5}
+.overview-title h2{line-height:1.6}
+.overview-toolbar{align-items:center}

@@ -1,0 +1,8 @@
+﻿import {useEffect,useRef,type ReactNode} from 'react';
+export function TripSheet({title,children,onClose,busy}:{title:string;children:ReactNode;onClose:()=>void;busy:boolean}){
+ const ref=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;document.body.style.overflow='hidden';ref.current?.querySelector<HTMLElement>('input,textarea,select,button')?.focus();return()=>{document.body.style.overflow=overflow;previous?.focus()}},[]);
+ return <div className="editor trip-sheet" ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={event=>{if(event.key==='Escape'&&!busy)onClose();if(event.key==='Tab'){const nodes=Array.from(ref.current!.querySelectorAll<HTMLElement>('input:not(:disabled),button:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]'));const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}}}><div className="trip-sheet-inner"><h2>{title}</h2>{children}</div></div>;
+}
+export function Pencil({size=16}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg>}
+export function Lock(){return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>}
